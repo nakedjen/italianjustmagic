@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fb923c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Just Magic">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Debbie’s Italy Just Magic</title>
+  <style>
+    :root {
+      --ink:#24140d; --muted:#725441; --paper:#fffaf0; --card:#ffffff;
+      --orange:#fb923c; --amber:#fde68a; --stone:#292524; --border:#ead7c2;
+      --green:#345c35; --blue:#315c75;
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+    * { box-sizing:border-box; }
+    html, body { margin:0; min-height:100%; background:linear-gradient(#ffedd5,#fff7ed 45%,#f5f5f4); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+    body { padding:0; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    .app { max-width:520px; margin:0 auto; padding:18px 14px calc(112px + var(--safe-bottom)); }
+    .topline { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+    h1 { font-size:42px; line-height:.92; margin:8px 0 8px; letter-spacing:-.045em; }
+    .sub { color:var(--muted); font-size:16px; line-height:1.35; margin:0 0 14px; }
+    .card { background:rgba(255,255,255,.92); border:1px solid var(--border); border-radius:22px; padding:15px; box-shadow:0 8px 28px rgba(68,43,23,.08); margin:12px 0; }
+    .card.market, .card.toilet { background:#fffbeb; border-color:#f6d887; }
+    .card h2 { margin:0 0 10px; font-size:18px; display:flex; gap:8px; align-items:center; }
+    .item-name { font-size:25px; line-height:1.02; font-weight:950; margin:3px 0 8px; letter-spacing:-.035em; }
+    .time { font-size:14px; font-weight:800; color:var(--green); margin:0 0 4px; }
+    .address { font-size:14px; color:var(--muted); margin:0 0 9px; }
+    .note { font-size:16px; line-height:1.42; margin:0 0 12px; }
+    button, select, input, .mapbtn { font:inherit; }
+    select, input { width:100%; border-radius:15px; border:1px solid #d6c1ae; background:#fff; color:var(--ink); padding:13px 14px; font-size:16px; }
+    .select-wrap { position:relative; }
+    .select-wrap:after { content:"⌄"; position:absolute; right:14px; top:10px; font-size:22px; pointer-events:none; color:var(--muted); }
+    select { appearance:none; padding-right:42px; }
+    .today-box { background:#f5f5f4; border-radius:16px; padding:12px; margin-top:10px; }
+    .today-box strong { font-size:18px; display:block; }
+    .button-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:14px 0; }
+    .mode-btn { border:1px solid var(--border); background:#fff; border-radius:18px; min-height:62px; font-weight:950; font-size:12px; color:var(--ink); box-shadow:0 5px 15px rgba(0,0,0,.04); }
+    .mode-btn.active { background:var(--stone); color:#fff; border-color:var(--stone); }
+    .mode-btn span { display:block; font-size:21px; margin-bottom:3px; }
+    .mapbtn { display:inline-flex; text-decoration:none; align-items:center; gap:6px; border-radius:999px; background:var(--stone); color:#fff; padding:11px 15px; font-weight:850; font-size:15px; }
+    ol { margin:6px 0 0 23px; padding:0; line-height:1.45; }
+    li { margin:5px 0; }
+    .search-results { max-height:310px; overflow:auto; display:grid; gap:8px; margin-top:10px; }
+    .result { width:100%; text-align:left; border:1px solid var(--border); background:#fffaf3; border-radius:15px; padding:12px; color:var(--ink); }
+    .result b { display:block; }
+    .result small { color:var(--muted); font-size:13px; }
+    .italian { background:var(--stone); color:#fff; border-color:var(--stone); }
+    .italian .muted { color:rgba(255,255,255,.72); font-size:13px; line-height:1.35; }
+    .phrase { margin:8px 0; line-height:1.35; }
+    .phrase b { color:#fde68a; }
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; padding:10px 12px calc(10px + var(--safe-bottom)); background:rgba(255,255,255,.94); backdrop-filter:blur(14px); border-top:1px solid #e7d7c8; z-index:20; }
+    .bottom-inner { max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .navbtn { border:0; border-radius:16px; padding:14px 10px; font-weight:950; color:var(--ink); background:#fde68a; }
+    .navbtn.dark { background:var(--stone); color:#fff; }
+    .navbtn.light { background:#fff; border:1px solid #d6c1ae; }
+    .tiny { font-size:12px; color:var(--muted); margin-top:8px; }
+    .offline { display:none; background:#7f1d1d; color:#fff; padding:9px 12px; border-radius:14px; font-size:14px; font-weight:750; margin:8px 0; }
+    body.offline .offline { display:block; }
+    @media (min-width:700px) { .app { padding-top:28px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="topline">✨ Debbie’s Italy Just Magic</div>
+      <h1>MARKETS first.</h1>
+      <p class="sub">Bologna · Rome · Vico Equense. Pizza, panini, gelato, beautiful wanders, and toilets. Built to work on a phone while traveling.</p>
+      <div class="offline">Offline mode: the guide still works. Map links need internet.</div>
+    </header>
+
+    <section class="card">
+      <h2>📅 Choose the day</h2>
+      <div class="select-wrap"><select id="daySelect"></select></div>
+      <div class="today-box">
+        <strong id="prettyDate"></strong>
+        <div id="cityLine"></div>
+        <div id="headlineLine" style="font-weight:800;margin-top:4px;"></div>
+      </div>
+    </section>
+
+    <nav class="button-grid" id="modeButtons"></nav>
+
+    <section class="card" id="detailCard">
+      <h2 id="detailTitle"></h2>
+      <div class="item-name" id="itemName"></div>
+      <p class="time" id="itemTime"></p>
+      <p class="address" id="itemAddress"></p>
+      <p class="note" id="itemNote"></p>
+      <a class="mapbtn" id="mapBtn" target="_blank" rel="noreferrer">📍 Open Map</a>
+    </section>
+
+    <section class="card">
+      <h2>🍕 Today’s tiny plan</h2>
+      <ol id="tinyPlan"></ol>
+    </section>
+
+    <section class="card">
+      <h2>🔎 Search the guide</h2>
+      <input id="searchInput" placeholder="Try: Testaccio, gelato, toilet, Vico..." autocomplete="off">
+      <div style="height:8px"></div>
+      <div class="select-wrap"><select id="cityFilter"></select></div>
+      <div class="search-results" id="searchResults"></div>
+    </section>
+
+    <section class="card italian">
+      <h2>🚽 Emergency Italian</h2>
+      <p class="phrase"><b>Dov’è il bagno?</b><br>Where is the bathroom?</p>
+      <p class="phrase"><b>Posso usare il bagno?</b><br>May I use the bathroom?</p>
+      <p class="phrase"><b>Un caffè, per favore.</b><br>One coffee, please.</p>
+      <p class="muted">Buy the coffee. Use the bathroom. Keep moving with dignity.</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-inner">
+      <button class="navbtn" data-jump="market">MARKETS</button>
+      <button class="navbtn dark" data-jump="toilet">TOILET</button>
+      <button class="navbtn light" data-jump="walk">WALK</button>
+    </div>
+  </nav>
+
+<script>
+const tripDays = [
+  {
+    "date": "2026-06-07",
+    "label": "Sun Jun 7",
+    "city": "Bologna",
+    "headline": "Arrive, breathe, find the old city",
+    "market": {
+      "name": "Quadrilatero evening wander",
+      "time": "Late afternoon / early evening",
+      "address": "Via Drapperie + Via Pescherie Vecchie, Bologna",
+      "why": "The old market lanes near Piazza Maggiore. Cheese, mortadella, bread, windows full of edible theatre.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Via+Pescherie+Vecchie+Bologna"
+    },
+    "pizza": {
+      "name": "Berberè Bologna",
+      "note": "Excellent modern pizza if she wants an easy first-night dinner.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Berbere+Bologna"
+    },
+    "panini": {
+      "name": "Keep it light: Quadrilatero snack",
+      "note": "This is not the panino day. Wander, nibble, let Bologna introduce herself.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Quadrilatero+Bologna"
+    },
+    "gelato": {
+      "name": "Cremeria Santo Stefano",
+      "note": "A beautiful first gelato, paired with Piazza Santo Stefano.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Cremeria+Santo+Stefano+Bologna"
+    },
+    "walk": {
+      "name": "Piazza Maggiore → Quadrilatero → Piazza Santo Stefano",
+      "note": "The simple Bologna spell. Stone, porticoes, food windows, gelato.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Piazza+Maggiore+Bologna&destination=Piazza+Santo+Stefano+Bologna&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Piazza Maggiore café strategy",
+      "note": "Buy coffee or sparkling water near Piazza Maggiore or Santo Stefano and ask: Dov'è il bagno?"
+    }
+  },
+  {
+    "date": "2026-06-08",
+    "label": "Mon Jun 8",
+    "city": "Bologna",
+    "headline": "Covered market morning",
+    "market": {
+      "name": "Mercato delle Erbe",
+      "time": "Morning",
+      "address": "Via Ugo Bassi 25, Bologna",
+      "why": "Bologna’s big covered fresh-food market. Produce, cheese, meat, wine, food stalls, real daily life.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mercato+delle+Erbe+Bologna"
+    },
+    "pizza": {
+      "name": "Il Rovescio or Forno Brisa",
+      "note": "Good Bologna options when pizza is wanted, but do not let pizza steal the whole day.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Il+Rovescio+Bologna"
+    },
+    "panini": {
+      "name": "Pigro Mortadelleria",
+      "note": "Mortadella sandwich energy without handing the day to a viral queue.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Pigro+Mortadelleria+Bologna"
+    },
+    "gelato": {
+      "name": "La Sorbetteria Castiglione",
+      "note": "Classic Bologna gelato pilgrimage. Worth the wander.",
+      "map": "https://www.google.com/maps/search/?api=1&query=La+Sorbetteria+Castiglione+Bologna"
+    },
+    "walk": {
+      "name": "Mercato delle Erbe → Porticoes → Santo Stefano",
+      "note": "Market first, then drift through porticoes until the city softens around her.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Mercato+delle+Erbe+Bologna&destination=Piazza+Santo+Stefano+Bologna&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Market or café bathroom",
+      "note": "Try inside the market first. Backup: any nearby café after buying a coffee. Bagno = bathroom."
+    }
+  },
+  {
+    "date": "2026-06-09",
+    "label": "Tue Jun 9",
+    "city": "Bologna",
+    "headline": "Flowers, food lanes, mortadella",
+    "market": {
+      "name": "Piazza San Francesco flower market + Quadrilatero",
+      "time": "Morning / late morning",
+      "address": "Piazza San Francesco 8 + Quadrilatero, Bologna",
+      "why": "Tiny flower-market beauty, then the old food lanes. Plants count. Flowers count. Morning joy counts.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Piazza+San+Francesco+Bologna"
+    },
+    "pizza": {
+      "name": "Forno Brisa",
+      "note": "Bread, pizza, pastry, flour intelligence. Good for snacky magic.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Forno+Brisa+Bologna"
+    },
+    "panini": {
+      "name": "Mò Mortadella Lab",
+      "note": "Famous mortadella sandwich. Go only if the line is sane.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mo+Mortadella+Lab+Bologna"
+    },
+    "gelato": {
+      "name": "Il Gelatauro",
+      "note": "Organic-minded Bologna gelato with serious craft roots.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Il+Gelatauro+Bologna"
+    },
+    "walk": {
+      "name": "Piazza San Francesco → Mercato delle Erbe → Quadrilatero",
+      "note": "Flowers, food, old streets. Simple. Lively. Very Bologna.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Piazza+San+Francesco+Bologna&destination=Quadrilatero+Bologna&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Mercato delle Erbe / café backup",
+      "note": "Use Mercato delle Erbe if open. Otherwise buy a coffee near Piazza Maggiore and ask."
+    }
+  },
+  {
+    "date": "2026-06-10",
+    "label": "Wed Jun 10",
+    "city": "Bologna",
+    "headline": "The evening farmers’ market",
+    "market": {
+      "name": "Mercato Ritrovato",
+      "time": "5:30–9:30 PM",
+      "address": "Via Azzo Gardino 65, Bologna",
+      "why": "The Bologna market moment. Local producers, seasonal food, evening glow, dinner by accident.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mercato+Ritrovato+Bologna"
+    },
+    "pizza": {
+      "name": "Berberè",
+      "note": "If dinner does not happen at the market, this is an easy pizza choice.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Berbere+Bologna"
+    },
+    "panini": {
+      "name": "Market grazing",
+      "note": "This is not a formal sandwich day. Follow bread, cheese, fruit, whatever the stalls are singing.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mercato+Ritrovato+Bologna"
+    },
+    "gelato": {
+      "name": "Galliera 49 or Santo Stefano",
+      "note": "Pick whichever is closest to the day’s wander. No neon. No mountains.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Galliera+49+Bologna"
+    },
+    "walk": {
+      "name": "Slow morning, then Cineteca area at golden hour",
+      "note": "Save appetite and attention for the evening market.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Cineteca+di+Bologna"
+    },
+    "toilet": {
+      "name": "Go before the market",
+      "note": "Use a café or bar near Via Azzo Gardino before entering the market swirl."
+    }
+  },
+  {
+    "date": "2026-06-11",
+    "label": "Thu Jun 11",
+    "city": "Rome",
+    "headline": "Travel day, Rome softly",
+    "market": {
+      "name": "Campo de’ Fiori if central and easy",
+      "time": "Morning to early afternoon only",
+      "address": "Campo de’ Fiori, Rome",
+      "why": "Historic central market. Not the deepest local market, but colorful and easy if she is nearby.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Campo+de+Fiori+Rome"
+    },
+    "pizza": {
+      "name": "Antico Forno Roscioli",
+      "note": "Central Roman pizza/bakery anchor. Excellent for arrival-day food without drama.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Antico+Forno+Roscioli+Rome"
+    },
+    "panini": {
+      "name": "Roscioli / nearby salumeria snack",
+      "note": "Keep it central, easy, and good. Arrival days are not for heroics.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Roscioli+Rome"
+    },
+    "gelato": {
+      "name": "Gunther or Giolitti if nearby",
+      "note": "Historic-center gelato option. Avoid neon and sculpted tourist piles.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Giolitti+Rome"
+    },
+    "walk": {
+      "name": "Campo de’ Fiori → Jewish Ghetto → Tiber Island",
+      "note": "A gentle first Roman wander with texture, history, and bridges.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Campo+de+Fiori+Rome&destination=Tiber+Island+Rome&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Café strategy in the center",
+      "note": "Buy espresso or water, ask for il bagno. Use bathrooms when available, not when desperate."
+    }
+  },
+  {
+    "date": "2026-06-12",
+    "label": "Fri Jun 12",
+    "city": "Rome",
+    "headline": "Vatican-side market, then real pizza",
+    "market": {
+      "name": "Mercato Trionfale",
+      "time": "Morning, best before noon",
+      "address": "Via Andrea Doria, Rome",
+      "why": "Big, local, produce-heavy, Roman daily shopping. Better than eating Vatican-adjacent tourist sadness.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mercato+Trionfale+Rome"
+    },
+    "pizza": {
+      "name": "Bonci / Pizzarium",
+      "note": "Roman pizza al taglio royalty near the Vatican. Famous, yes. Worth knowing, also yes.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Pizzarium+Bonci+Rome"
+    },
+    "panini": {
+      "name": "Mercato Trionfale grazing",
+      "note": "Let the market decide. Fruit, cheese, bread, whatever looks loved by locals.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mercato+Trionfale+Rome"
+    },
+    "gelato": {
+      "name": "Al Settimo Gelo",
+      "note": "Serious gelato option north of the Vatican zone.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Al+Settimo+Gelo+Rome"
+    },
+    "walk": {
+      "name": "Mercato Trionfale → Prati streets → Vatican exterior",
+      "note": "Market first, then a calm wander through Prati instead of souvenir-shop chaos.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Mercato+Trionfale+Rome&destination=St+Peters+Basilica+Rome&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Vatican / Prati café bathrooms",
+      "note": "Use a café in Prati before or after the market. Paid toilets may appear near tourist zones. Carry coins."
+    }
+  },
+  {
+    "date": "2026-06-13",
+    "label": "Sat Jun 13",
+    "city": "Rome",
+    "headline": "Testaccio is the day",
+    "market": {
+      "name": "Mercato Testaccio",
+      "time": "Morning into lunch",
+      "address": "Via Aldo Manuzio, Rome",
+      "why": "Covered neighborhood market, Roman food life, produce, lunch stalls, actual pulse.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mercato+Testaccio+Rome"
+    },
+    "pizza": {
+      "name": "Casa Manco, inside Mercato Testaccio",
+      "note": "Pizza al taglio inside the market. Easy, excellent, no extra pilgrimage needed.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Casa+Manco+Mercato+Testaccio"
+    },
+    "panini": {
+      "name": "Mordi e Vai, Stall 15",
+      "note": "This is the Roman sandwich anchor. Slow-cooked Roman fillings. Market soul food. Do this.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Mordi+e+Vai+Mercato+Testaccio"
+    },
+    "gelato": {
+      "name": "Otaleg",
+      "note": "A serious gelato stop if she wants to pair Testaccio with Trastevere/Monteverde-ish wandering.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Otaleg+Rome"
+    },
+    "walk": {
+      "name": "Mercato Testaccio → Monte Testaccio → Orange Garden",
+      "note": "Market, old working Rome, then the view that makes people go quiet.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Mercato+Testaccio+Rome&destination=Giardino+degli+Aranci+Rome&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Market bathroom first",
+      "note": "Use the covered market if possible. Backup: cafés around Testaccio. Do not wait until the hill."
+    }
+  },
+  {
+    "date": "2026-06-14",
+    "label": "Sun Jun 14",
+    "city": "Vico Equense",
+    "headline": "Festa a Vico begins",
+    "market": {
+      "name": "Festa a Vico",
+      "time": "Evening / check local schedule",
+      "address": "Vico Equense + Seiano",
+      "why": "Major chef-driven food festival starts the day Debbie arrives. Tomato fate. Ask locally what is happening tonight.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Festa+a+Vico+Vico+Equense"
+    },
+    "pizza": {
+      "name": "Pizza a Metro da Gigino",
+      "note": "Pizza by the meter was born in Vico. This is required knowledge and possibly required eating.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Pizza+a+Metro+da+Gigino+Vico+Equense"
+    },
+    "panini": {
+      "name": "Keep it flexible: festival food",
+      "note": "Tonight is not for a fixed sandwich plan. Follow the festival energy.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Vico+Equense+food+festival"
+    },
+    "gelato": {
+      "name": "Gelateria Gabriele",
+      "note": "The Vico gelato anchor. Go once. Probably more than once.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Gelateria+Gabriele+Vico+Equense"
+    },
+    "walk": {
+      "name": "Vico center → sea views → Seiano",
+      "note": "Late afternoon or evening. Let the coast open slowly.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Vico+Equense+center&destination=Seiano+Vico+Equense&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Use a café before the festival",
+      "note": "Food festival infrastructure is not where one gambles. Bathroom before. Always."
+    }
+  },
+  {
+    "date": "2026-06-15",
+    "label": "Mon Jun 15",
+    "city": "Vico Equense",
+    "headline": "Vico farmers’ market morning",
+    "market": {
+      "name": "Vico Equense Farmers’ Market",
+      "time": "8 AM–1 PM",
+      "address": "Via Filangieri, Vico Equense",
+      "why": "Farm produce, cheeses, cured meats, bread, local food life. This is the one.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Via+Filangieri+Vico+Equense"
+    },
+    "pizza": {
+      "name": "Pizza a Metro da Gigino",
+      "note": "If not done last night, today is the day. Pizza by the meter in its birthplace.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Pizza+a+Metro+da+Gigino+Vico+Equense"
+    },
+    "panini": {
+      "name": "Market bread + cheese picnic",
+      "note": "The market itself can become lunch. Bread, cheese, fruit, cured things if she eats them.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Via+Filangieri+Vico+Equense"
+    },
+    "gelato": {
+      "name": "Gelateria Gabriele",
+      "note": "Market day deserves gelato punctuation.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Gelateria+Gabriele+Vico+Equense"
+    },
+    "walk": {
+      "name": "Via Filangieri → Vico center → cliff view",
+      "note": "Market, coffee, sea-light. No need to overcomplicate heaven.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Vico+Equense+panoramic+view"
+    },
+    "toilet": {
+      "name": "Via Filangieri café strategy",
+      "note": "Buy coffee or pastry near the market, ask for il bagno, then browse with confidence."
+    }
+  },
+  {
+    "date": "2026-06-16",
+    "label": "Tue Jun 16",
+    "city": "Sorrento",
+    "headline": "Sorrento weekly market",
+    "market": {
+      "name": "Sorrento Weekly Market",
+      "time": "8 AM–1/2 PM, go early",
+      "address": "Via San Renato, Sorrento",
+      "why": "Lively weekly market: clothing, home goods, food, fruit, vegetables, local bustle.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Via+San+Renato+Sorrento+market"
+    },
+    "pizza": {
+      "name": "Return to Vico for pizza if needed",
+      "note": "Sorrento has options, but Vico is the pizza-by-the-meter soul center.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Pizza+a+Metro+Vico+Equense"
+    },
+    "panini": {
+      "name": "Market snack + old town grazing",
+      "note": "Let the Tuesday market be the food mood, then wander toward Marina Grande.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Sorrento+old+town+food"
+    },
+    "gelato": {
+      "name": "Gelateria David or Raki if in Sorrento",
+      "note": "Use the real-gelato rules: natural colors, covered tubs if possible, no giant fake mountains.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Gelateria+David+Sorrento"
+    },
+    "walk": {
+      "name": "Via San Renato → old town → Marina Grande",
+      "note": "Market first, then drift down toward the fishing village and sea.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Via+San+Renato+Sorrento&destination=Marina+Grande+Sorrento&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Piazza Tasso café strategy",
+      "note": "Do not count on the market. Use a café before and after, especially near Piazza Tasso."
+    }
+  },
+  {
+    "date": "2026-06-17",
+    "label": "Wed Jun 17",
+    "city": "Sorrento / Vico",
+    "headline": "Fish market early, Festa finale later",
+    "market": {
+      "name": "Marina Grande fish market + Festa a Vico final day",
+      "time": "Fish market 6–8:30 AM, festival later",
+      "address": "Marina Grande, Sorrento / Vico Equense",
+      "why": "Tiny early morning fish-market glimpse, then the last day of Festa a Vico.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Marina+Grande+Sorrento"
+    },
+    "pizza": {
+      "name": "Al Buco / Cerasè / Gigino in Vico",
+      "note": "Stay with Vico’s pizza-a-metro lineage. Ask locally which one is beloved today.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Al+Buco+Vico+Equense+pizza"
+    },
+    "panini": {
+      "name": "Festival grazing",
+      "note": "Let the final festival day decide. This is a flexible food day.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Festa+a+Vico+Vico+Equense"
+    },
+    "gelato": {
+      "name": "Gelateria Gabriele",
+      "note": "Return. It is allowed. It is encouraged.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Gelateria+Gabriele+Vico+Equense"
+    },
+    "walk": {
+      "name": "Marina Grande at morning light or Vico-Seiano at sunset",
+      "note": "Choose sea light according to energy. No forced march.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Seiano+Vico+Equense+walk"
+    },
+    "toilet": {
+      "name": "Cafés only, do not gamble",
+      "note": "Use a café after Marina Grande or before Festa a Vico events. Carry coins."
+    }
+  },
+  {
+    "date": "2026-06-18",
+    "label": "Thu Jun 18",
+    "city": "Vico Equense",
+    "headline": "Second Vico market chance",
+    "market": {
+      "name": "Vico Equense Farmers’ Market",
+      "time": "8 AM–1 PM",
+      "address": "Via Filangieri, Vico Equense",
+      "why": "Second chance for fruit, bread, cheese, local goods. Return to what worked.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Via+Filangieri+Vico+Equense"
+    },
+    "pizza": {
+      "name": "Cerasè or Castellano",
+      "note": "Another Vico pizza-a-metro option if Gigino already happened.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Cerase+Vico+Equense+pizza"
+    },
+    "panini": {
+      "name": "Da Franco",
+      "note": "Saltimbocca / panuozzo-style coastal sandwich magic. This is the panini-ish day.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Da+Franco+Vico+Equense"
+    },
+    "gelato": {
+      "name": "Gelateria Gabriele",
+      "note": "Yes, again. Final full Vico day deserves the good cone.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Gelateria+Gabriele+Vico+Equense"
+    },
+    "walk": {
+      "name": "Vico center → sea overlook → slow dinner",
+      "note": "This is a soft landing day. Market, rest, view, good bite.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Vico+Equense+sea+view"
+    },
+    "toilet": {
+      "name": "Café before market, restaurant later",
+      "note": "Via Filangieri cafés in the morning. Restaurant bathroom before evening wandering."
+    }
+  },
+  {
+    "date": "2026-06-19",
+    "label": "Fri Jun 19",
+    "city": "Sant’Agnello / Sorrento Coast",
+    "headline": "Final coast market morning",
+    "market": {
+      "name": "Sant’Agnello Farmers’ Market",
+      "time": "8 AM–1 PM",
+      "address": "Piazza Matteotti, Sant’Agnello",
+      "why": "Local produce, cheese, honey, preserves, olive oil, bread, focaccia. A beautiful final market morning.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Piazza+Matteotti+Sant+Agnello"
+    },
+    "pizza": {
+      "name": "Final Vico pizza if she missed it",
+      "note": "Last call for pizza by the meter before heading back toward Rome.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Pizza+a+Metro+Vico+Equense"
+    },
+    "panini": {
+      "name": "Market focaccia / bread goods",
+      "note": "Buy something simple and excellent from the market for travel or picnic energy.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Piazza+Matteotti+Sant+Agnello"
+    },
+    "gelato": {
+      "name": "One final coastal gelato",
+      "note": "Use real-gelato eyes. Natural colors. No cartoon fluff.",
+      "map": "https://www.google.com/maps/search/?api=1&query=best+gelato+Sant+Agnello+Sorrento"
+    },
+    "walk": {
+      "name": "Piazza Matteotti → Marinella overlook",
+      "note": "Market, coffee, then the overlook. A clean little final spell.",
+      "map": "https://www.google.com/maps/dir/?api=1&origin=Piazza+Matteotti+Sant+Agnello&destination=La+Marinella+Sant+Agnello&travelmode=walking"
+    },
+    "toilet": {
+      "name": "Cafés around Piazza Matteotti",
+      "note": "Use a café before the market and again before the overlook. Simple dignity logistics."
+    }
+  },
+  {
+    "date": "2026-06-20",
+    "label": "Sat Jun 20",
+    "city": "Rome / Travel Home",
+    "headline": "Airport day, no heroics",
+    "market": {
+      "name": "No market unless absurdly easy",
+      "time": "Travel day",
+      "address": "Rome",
+      "why": "This is a get-home day. Do not create chaos for one more tomato.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Rome"
+    },
+    "pizza": {
+      "name": "Airport / train station survival only",
+      "note": "Eat something calm and known. Today is not for culinary ambition.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Roma+Termini+food"
+    },
+    "panini": {
+      "name": "Travel panino if needed",
+      "note": "Get something wrapped and simple before the long haul.",
+      "map": "https://www.google.com/maps/search/?api=1&query=panini+Roma+Termini"
+    },
+    "gelato": {
+      "name": "Only if easy",
+      "note": "Gelato is not worth missing a train or flight. Even magical gelato has limits.",
+      "map": "https://www.google.com/maps/search/?api=1&query=gelato+Roma+Termini"
+    },
+    "walk": {
+      "name": "None required",
+      "note": "Hydrate. Pack. Pee early. Move gently.",
+      "map": "https://www.google.com/maps/search/?api=1&query=Rome+airport"
+    },
+    "toilet": {
+      "name": "Station / airport bathrooms",
+      "note": "Use bathrooms at every transition: hotel, station, airport. Carry coins and tissues."
+    }
+  }
+];
+
+const labels = {
+  market: ["MARKETS", "🧺"],
+  pizza: ["PIZZA", "🍕"],
+  panini: ["PANINI", "🥪"],
+  gelato: ["GELATO", "🍨"],
+  walk: ["WALK", "👣"],
+  toilet: ["TOILET", "🚽"]
+};
+
+let selectedDate = getInitialDate();
+let mode = "market";
+let query = "";
+let cityFilter = "All";
+
+function getInitialDate() {
+  const today = new Date().toISOString().slice(0,10);
+  return tripDays.some(d => d.date === today) ? today : tripDays[0].date;
+}
+
+function selectedDay() {
+  return tripDays.find(d => d.date === selectedDate) || tripDays[0];
+}
+
+function prettyDate(iso) {
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
+}
+
+function itemText(item) {
+  return item.why || item.note || "";
+}
+
+function init() {
+  const saved = localStorage.getItem("debbieJustMagic");
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      if (s.selectedDate) selectedDate = s.selectedDate;
+      if (s.mode) mode = s.mode;
+      if (s.cityFilter) cityFilter = s.cityFilter;
+    } catch(e) {}
+  }
+  buildDaySelect();
+  buildModeButtons();
+  buildCityFilter();
+  wireEvents();
+  updateOnlineState();
+  render();
+}
+
+function saveState() {
+  localStorage.setItem("debbieJustMagic", JSON.stringify({ selectedDate, mode, cityFilter }));
+}
+
+function buildDaySelect() {
+  const sel = document.getElementById("daySelect");
+  sel.innerHTML = tripDays.map(d => `<option value="${d.date}">${d.label} · ${d.city}</option>`).join("");
+}
+
+function buildModeButtons() {
+  const box = document.getElementById("modeButtons");
+  box.innerHTML = Object.keys(labels).map(key => `
+    <button class="mode-btn" data-mode="${key}">
+      <span>${labels[key][1]}</span>${labels[key][0]}
+    </button>
+  `).join("");
+}
+
+function buildCityFilter() {
+  const cities = ["All", ...Array.from(new Set(tripDays.map(d => d.city)))];
+  document.getElementById("cityFilter").innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join("");
+}
+
+function wireEvents() {
+  document.getElementById("daySelect").addEventListener("change", e => {
+    selectedDate = e.target.value;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.getElementById("searchInput").addEventListener("input", e => {
+    query = e.target.value.toLowerCase().trim();
+    renderSearch();
+  });
+  document.getElementById("cityFilter").addEventListener("change", e => {
+    cityFilter = e.target.value;
+    saveState();
+    renderSearch();
+  });
+  document.querySelectorAll("[data-jump]").forEach(btn => btn.addEventListener("click", e => {
+    mode = e.currentTarget.dataset.jump;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+  window.addEventListener("online", updateOnlineState);
+  window.addEventListener("offline", updateOnlineState);
+}
+
+function updateOnlineState() {
+  document.body.classList.toggle("offline", !navigator.onLine);
+}
+
+function render() {
+  const day = selectedDay();
+  document.getElementById("daySelect").value = selectedDate;
+  document.getElementById("prettyDate").textContent = prettyDate(day.date);
+  document.getElementById("cityLine").textContent = day.city;
+  document.getElementById("headlineLine").textContent = day.headline;
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+    btn.onclick = () => {
+      mode = btn.dataset.mode;
+      saveState();
+      render();
+    };
+  });
+
+  const item = day[mode] || day.market;
+  const card = document.getElementById("detailCard");
+  card.className = "card " + mode;
+  document.getElementById("detailTitle").textContent = `${labels[mode][1]} ${labels[mode][0]}`;
+  document.getElementById("itemName").textContent = item.name || "";
+  document.getElementById("itemTime").textContent = item.time || "";
+  document.getElementById("itemTime").style.display = item.time ? "block" : "none";
+  document.getElementById("itemAddress").textContent = item.address || "";
+  document.getElementById("itemAddress").style.display = item.address ? "block" : "none";
+  document.getElementById("itemNote").textContent = itemText(item);
+  const mapBtn = document.getElementById("mapBtn");
+  if (item.map) {
+    mapBtn.href = item.map;
+    mapBtn.textContent = mode === "walk" ? "👣 Open walking route" : "📍 Open Map";
+    mapBtn.style.display = "inline-flex";
+  } else {
+    mapBtn.style.display = "none";
+  }
+
+  document.getElementById("tinyPlan").innerHTML = `
+    <li><b>Market:</b> ${day.market.name}</li>
+    <li><b>Bite:</b> ${day.panini.name}</li>
+    <li><b>Pizza:</b> ${day.pizza.name}</li>
+    <li><b>Gelato:</b> ${day.gelato.name}</li>
+    <li><b>Walk:</b> ${day.walk.name}</li>
+    <li><b>Toilet:</b> ${day.toilet.name}</li>
+  `;
+
+  document.getElementById("cityFilter").value = cityFilter;
+  renderSearch();
+}
+
+function renderSearch() {
+  const results = document.getElementById("searchResults");
+  const matches = tripDays.filter(day => {
+    const cityOk = cityFilter === "All" || day.city === cityFilter;
+    if (!query) return cityOk;
+    return cityOk && JSON.stringify(day).toLowerCase().includes(query);
+  });
+  results.innerHTML = matches.length ? matches.map(day => `
+    <button class="result" data-date="${day.date}">
+      <b>${day.label} · ${day.city}</b>
+      <small>${day.market.name}</small>
+    </button>
+  `).join("") : `<p class="tiny">No matches. Try fewer words.</p>`;
+  results.querySelectorAll(".result").forEach(btn => btn.addEventListener("click", e => {
+    selectedDate = e.currentTarget.dataset.date;
+    mode = "market";
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+}
+
+init();
+</script>
+</body>
+</html>
